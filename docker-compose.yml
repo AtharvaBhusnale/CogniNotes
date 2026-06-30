@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: study-assistant-postgres
+    environment:
+      POSTGRES_DB: study_assistant
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: SpongeBob
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docs/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+
+  backend:
+    build: ./backend
+    container_name: study-assistant-backend
+    depends_on:
+      - postgres
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/study_assistant
+      DB_USERNAME: postgres
+      DB_PASSWORD: SpongeBob
+      JWT_SECRET: change-me-change-me-change-me-change-me-change-me-change-me
+      AI_PROVIDER: groq
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_CHAT_MODEL: gemini-2.5-flash
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: https://api.groq.com/openai/v1
+      AI_CHAT_MODEL: llama-3.3-70b-versatile
+    ports:
+      - "8081:8080"
+    volumes:
+      - uploads:/app/uploads
+
+  frontend:
+    build: ./frontend
+    container_name: study-assistant-frontend
+    depends_on:
+      - backend
+    # environment:
+    #   VITE_API_URL: http://localhost:8081/api
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres_data:
+  uploads:

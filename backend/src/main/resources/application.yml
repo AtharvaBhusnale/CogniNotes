@@ -1,0 +1,51 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: ai-study-assistant
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/study_assistant}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:SpongeBob}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+app:
+  security:
+    jwt-secret: ${JWT_SECRET:change-me-change-me-change-me-change-me-change-me-change-me}
+    jwt-expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+  storage:
+    upload-dir: ${UPLOAD_DIR:uploads}
+  ai:
+    provider: ${AI_PROVIDER:gemini}
+    api-key: ${AI_API_KEY:AIzaSyBhfflSrI2JqLl4VIQXHEZu94kfas3nKGA}
+    gemini-api-key: ${GEMINI_API_KEY:${AI_API_KEY:}}
+    base-url: ${AI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+    chat-model: ${AI_CHAT_MODEL:gemini-1.5-flash}
+    gemini-chat-model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+    embedding-model: ${AI_EMBEDDING_MODEL:text-embedding-3-small}
+    max-context-chunks: ${AI_MAX_CONTEXT_CHUNKS:5}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.studyassistant: INFO
