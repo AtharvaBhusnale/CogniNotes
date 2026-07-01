@@ -11,7 +11,7 @@ function getApiErrorMessage(error, fallback) {
 
 export default function DocumentsPage() {
   const [documents, setDocuments] = useState([]);
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
   const [category, setCategory] = useState("General");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [loading, setLoading] = useState(false);
@@ -23,15 +23,17 @@ export default function DocumentsPage() {
 
   const upload = async (event) => {
     event.preventDefault();
-    if (!file) return;
+    if (files.length === 0) return;
     setLoading(true);
     setError("");
     try {
       const form = new FormData();
-      form.append("file", file);
+      files.forEach((file) => {
+        form.append("files", file);
+      });
       form.append("category", category);
       await api.post("/documents/upload", form, { timeout: 120000 });
-      setFile(null);
+      setFiles([]);
       setCategory("General");
       await load();
     } catch (ex) {
@@ -68,8 +70,10 @@ export default function DocumentsPage() {
         <p className="mt-1 text-sm text-black/60 dark:text-white/60">PDFs and images are processed into searchable study notes.</p>
         <label className="mt-6 grid cursor-pointer place-items-center rounded-md border border-dashed border-mint/50 p-8 text-center">
           <UploadCloud className="mb-3 text-mint" />
-          <span className="text-sm font-semibold">{file?.name || "Choose a PDF or image"}</span>
-          <input className="hidden" type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files[0])} />
+          <span className="text-sm font-semibold">
+            {files.length > 0 ? `${files.length} files selected` : "Choose PDFs or images"}
+          </span>
+          <input className="hidden" type="file" accept="application/pdf,image/*" multiple onChange={(e) => setFiles(Array.from(e.target.files))} />
         </label>
         <label className="mt-4 block text-sm font-semibold">
           Category
@@ -82,7 +86,7 @@ export default function DocumentsPage() {
           />
         </label>
         {error && <p className="mt-3 rounded-md bg-coral/10 p-2 text-sm text-coral">{error}</p>}
-        <button className="btn-primary mt-4 w-full" disabled={loading || !file}>{loading ? "Processing..." : "Upload and process"}</button>
+        <button className="btn-primary mt-4 w-full" disabled={loading || files.length === 0}>{loading ? "Processing..." : "Upload and process"}</button>
       </form>
       <div className="panel rounded-md p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

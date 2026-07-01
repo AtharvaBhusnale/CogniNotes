@@ -9,7 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 public interface StudyService {
-    DocumentResponse upload(MultipartFile file, String category, User user);
+    List<DocumentResponse> upload(MultipartFile[] files, String category, User user);
     Page<DocumentResponse> documents(User user, Pageable pageable);
     void deleteDocument(Long documentId, User user);
     NotesResponse generateNotes(Long documentId, User user);

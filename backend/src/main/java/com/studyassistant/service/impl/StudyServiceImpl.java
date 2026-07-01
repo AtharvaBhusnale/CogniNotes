@@ -41,31 +41,39 @@ public class StudyServiceImpl implements StudyService {
     private String uploadDir;
 
     @Override
-    public DocumentResponse upload(MultipartFile file, String category, User user) {
-        if (file.isEmpty() || file.getOriginalFilename() == null) {
-            throw new BadRequestException("Upload a valid PDF or image file");
+    @Transactional
+    public List<DocumentResponse> upload(MultipartFile[] files, String category, User user) {
+        if (files == null || files.length == 0) {
+            throw new BadRequestException("Upload at least one valid PDF or image file");
         }
-        DocumentType type = resolveType(file);
+        List<UploadedDocument> processedDocs = new java.util.ArrayList<>();
         try {
             Files.createDirectories(Path.of(uploadDir));
-            String storedName = UUID.randomUUID() + "-" + file.getOriginalFilename().replaceAll("[^a-zA-Z0-9._-]", "_");
-            Path target = Path.of(uploadDir, storedName);
-            file.transferTo(target);
+            for (MultipartFile file : files) {
+                if (file.isEmpty() || file.getOriginalFilename() == null) {
+                    continue;
+                }
+                DocumentType type = resolveType(file);
+                String storedName = UUID.randomUUID() + "-" + file.getOriginalFilename().replaceAll("[^a-zA-Z0-9._-]", "_");
+                Path target = Path.of(uploadDir, storedName);
+                file.transferTo(target);
 
-            UploadedDocument document = new UploadedDocument();
-            document.setOwner(user);
-            document.setOriginalFileName(file.getOriginalFilename());
-            document.setStoredFileName(storedName);
-            document.setContentType(resolveContentType(file, type));
-            document.setSizeBytes(file.getSize());
-            document.setType(type);
-            document.setCategory(normalizeCategory(category));
-            UploadedDocument saved = documentRepository.save(document);
-            UploadedDocument processed = documentProcessingAgent.process(saved, target);
-            return toDocumentResponse(processed);
+                UploadedDocument document = new UploadedDocument();
+                document.setOwner(user);
+                document.setOriginalFileName(file.getOriginalFilename());
+                document.setStoredFileName(storedName);
+                document.setContentType(resolveContentType(file, type));
+                document.setSizeBytes(file.getSize());
+                document.setType(type);
+                document.setCategory(normalizeCategory(category));
+                UploadedDocument saved = documentRepository.save(document);
+                UploadedDocument processed = documentProcessingAgent.process(saved, target);
+                processedDocs.add(processed);
+            }
         } catch (Exception ex) {
             throw new BadRequestException("Could not upload/process file: " + ex.getMessage());
         }
+        return processedDocs.stream().map(this::toDocumentResponse).toList();
     }
 
     @Override

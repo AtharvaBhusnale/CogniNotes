@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/documents")
 @RequiredArgsConstructor
@@ -27,10 +29,10 @@ public class DocumentController {
     private final StudyService studyService;
 
     @PostMapping("/upload")
-    public ResponseEntity<ApiResponse<DocumentResponse>> upload(@RequestParam("file") MultipartFile file,
-                                                                @RequestParam(value = "category", required = false) String category,
-                                                                @AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(ApiResponse.ok("Document uploaded and processed", studyService.upload(file, category, principal.user())));
+    public ResponseEntity<ApiResponse<List<DocumentResponse>>> upload(@RequestParam("files") MultipartFile[] files,
+                                                                      @RequestParam(value = "category", required = false) String category,
+                                                                      @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(ApiResponse.ok("Documents uploaded and processed", studyService.upload(files, category, principal.user())));
     }
 
     @GetMapping
